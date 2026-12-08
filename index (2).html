@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Üç Taş Oyunu</title>
+<meta name="claude:search" content="Üç Taş (Three Men's Morris) oyunu. Oyuncu bilgisayara karşı sırayla taş koyar, sonra taşları kaydırarak üç taşı bir hatta dizmeye çalışır. Sade, tahta görünümlü bir masa oyunu; dama ve tic-tac-toe benzeri.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f1e7;--fg:#2b2a27;--line:#8a6d3b;--board:#e9d9b4;--p1:#c0392b;--p2:#2c3e50;--hl:#f1c40f;--btn:#2b2a27;--btnfg:#f6f1e7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1c1a;--fg:#eee8d8;--line:#b8934f;--board:#3a3326;--p1:#e86a5a;--p2:#9fb7cf;--hl:#f1c40f;--btn:#eee8d8;--btnfg:#1d1c1a}}
+:root[data-theme="dark"]{--bg:#1d1c1a;--fg:#eee8d8;--line:#b8934f;--board:#3a3326;--p1:#e86a5a;--p2:#9fb7cf;--hl:#f1c40f;--btn:#eee8d8;--btnfg:#1d1c1a}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px 12px;min-height:100vh}
+h1{margin:0 0 4px;font-size:1.6rem}
+p.sub{margin:0 0 14px;opacity:.75;text-align:center;max-width:420px;font-size:.92rem}
+#status{font-size:1.1rem;min-height:1.5em;margin:6px 0 10px;font-weight:600;text-align:center}
+svg{width:min(92vw,380px);height:auto;background:var(--board);border-radius:16px}
+.pt{fill:var(--line);cursor:pointer}
+.hit{fill:transparent;cursor:pointer}
+.ok{fill:none;stroke:var(--hl);stroke-width:4;stroke-dasharray:5 5}
+.piece{stroke:var(--fg);stroke-width:2}
+button{margin-top:14px;padding:10px 20px;border:0;border-radius:10px;background:var(--btn);color:var(--btnfg);font-size:1rem;cursor:pointer}
+.info{display:flex;gap:18px;margin-top:10px;font-size:.95rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:middle}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#fbf6ec;--bg2:#eadcc0;--wood1:#dcb682;--wood2:#b98a50;--ink:#3a2812;--card:rgba(255,255,255,.55);--gold:#8c6a35;--shadow:rgba(60,36,10,.35);--lineC:#4a2f14}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a2620;--bg2:#141311;--wood1:#6b4c2c;--wood2:#4a3219;--ink:#f1e6cf;--card:rgba(255,255,255,.07);--gold:#d2a85d;--shadow:rgba(0,0,0,.6);--lineC:#d2a85d}}
+:root[data-theme="dark"]{--bg1:#2a2620;--bg2:#141311;--wood1:#6b4c2c;--wood2:#4a3219;--ink:#f1e6cf;--card:rgba(255,255,255,.07);--gold:#d2a85d;--shadow:rgba(0,0,0,.6);--lineC:#d2a85d}
+body{background:radial-gradient(ellipse at top,var(--bg1),var(--bg2)) fixed;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.8rem;letter-spacing:.08em;margin:0;font-weight:700;text-align:center}
+h1::after{content:"";display:block;width:56px;height:2px;margin:6px auto 0;background:var(--gold)}
+p.sub{opacity:.7;margin:12px 0 16px}
+.info{gap:12px;margin:0 0 12px}
+.pc{display:flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;background:var(--card);border:1.5px solid transparent;transition:.25s;font-size:.92rem}
+.pc.on{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent)}
+.pc i{width:20px;height:20px;border-radius:50%;box-shadow:inset -2px -3px 4px rgba(0,0,0,.35),0 1px 3px var(--shadow)}
+.pc b{display:block;line-height:1.1}.pc small{opacity:.65;font-size:.74rem}
+#status{background:var(--card);padding:8px 20px;border-radius:999px;font-size:.98rem;font-weight:600;margin:2px 0 16px;max-width:92vw}
+svg{background:linear-gradient(145deg,var(--wood1),var(--wood2));border-radius:24px;box-shadow:0 20px 44px var(--shadow),inset 0 0 0 7px rgba(0,0,0,.14),inset 0 0 0 8px rgba(255,255,255,.2)}
+svg line{stroke:var(--lineC);opacity:.8;stroke-width:3}
+.pt{fill:var(--lineC)}
+.piece{stroke:rgba(0,0,0,.35);stroke-width:1.5}
+.ok{stroke:#fff3b0;stroke-width:3}
+.hint{fill:rgba(255,243,176,.95);animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{50%{opacity:.3}}
+button{background:transparent;color:var(--ink);border:1.5px solid var(--gold);border-radius:999px;padding:10px 28px;font-weight:600;font-family:inherit;transition:.2s;margin-top:20px}
+button:hover{background:var(--gold);color:var(--bg2)}
+</style>
+</head>
+<body>
+<h1>Üç Taş</h1>
+<p class="sub">Önce sırayla 3 taşını koy, sonra taşlarını komşu boş noktaya kaydır. Üç taşını bir çizgi üzerinde dizen kazanır.</p>
+<div class="info"><div class="pc" id="c1"><i style="background:radial-gradient(circle at 35% 30%,#ff9d8c,#c0392b 60%,#6f180f)"></i><div><b>Sen</b><small id="n1"></small></div></div><div class="pc" id="c2"><i style="background:radial-gradient(circle at 35% 30%,#86a2bf,#2c3e50 60%,#0f1822)"></i><div><b>Bilgisayar</b><small id="n2"></small></div></div></div>
+<div id="status"></div>
+<svg id="board" viewBox="0 0 300 300"></svg>
+<button id="reset">Yeni oyun</button>
+
+<script>
+const ADJ=[[1,3,4],[0,2,4],[1,5,4],[0,6,4],[0,1,2,3,5,6,7,8],[2,8,4],[3,7,4],[6,8,4],[5,7,4]];
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const XY=i=>[50+(i%3)*100,50+Math.floor(i/3)*100];
+const won=(b,p)=>L.some(l=>l.every(i=>b[i]===p));
+function gen(b,p,pl){
+  const m=[];
+  if(pl[p-1]<3){b.forEach((v,i)=>{if(!v)m.push({f:-1,t:i})});}
+  else b.forEach((v,i)=>{if(v===p)ADJ[i].forEach(n=>{if(!b[n])m.push({f:i,t:n})})});
+  return m;
+}
+function apply(b,p,pl,m){
+  const nb=b.slice();if(m.f>=0)nb[m.f]=0;nb[m.t]=p;
+  const np=pl.slice();if(m.f<0)np[p-1]++;
+  return [nb,np];
+}
+function mm(b,p,pl,d,a,be){
+  if(won(b,2))return 100+d;
+  if(won(b,1))return -100-d;
+  if(d===0)return b[4]===2?1:b[4]===1?-1:0;
+  const ms=gen(b,p,pl);
+  if(!ms.length)return mm(b,3-p,pl,d-1,a,be);
+  if(p===2){let v=-1e9;for(const m of ms){const[nb,np]=apply(b,p,pl,m);v=Math.max(v,mm(nb,1,np,d-1,a,be));a=Math.max(a,v);if(a>=be)break}return v}
+  let v=1e9;for(const m of ms){const[nb,np]=apply(b,p,pl,m);v=Math.min(v,mm(nb,2,np,d-1,a,be));be=Math.min(be,v);if(a>=be)break}return v;
+}
+
+let b,placed,turn,sel,over,count,msg;
+const svg=document.getElementById('board'),st=document.getElementById('status');
+
+function start(){b=Array(9).fill(0);placed=[0,0];turn=1;sel=null;over=false;count=0;msg='Sıra sende: bir noktaya taş koy.';render()}
+
+function render(){
+  let h='';
+  L.forEach(l=>{const[a,x]=XY(l[0]),[c,y]=XY(l[2]);h+=`<line x1="${a}" y1="${x}" x2="${c}" y2="${y}" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>`});
+  for(let i=0;i<9;i++){
+    const[x,y]=XY(i);
+    h+=`<circle class="pt" cx="${x}" cy="${y}" r="4"/>`;
+    if(b[i]){h+=`<circle class="piece" cx="${x}" cy="${y}" r="17" fill="url(#g${b[i]})" filter="url(#sh)"/>`}
+    if(sel===i)h+=`<circle class="ok" cx="${x}" cy="${y}" r="24"/>`;
+    if(sel!==null&&!b[i]&&ADJ[sel].includes(i))h+=`<circle class="hint" cx="${x}" cy="${y}" r="9"/>`;
+    h+=`<circle class="hit" data-i="${i}" cx="${x}" cy="${y}" r="38"/>`;
+  }
+  svg.innerHTML='<defs><radialGradient id="g1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9d8c"/><stop offset=".55" stop-color="#c0392b"/><stop offset="1" stop-color="#6f180f"/></radialGradient><radialGradient id="g2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#86a2bf"/><stop offset=".55" stop-color="#2c3e50"/><stop offset="1" stop-color="#0f1822"/></radialGradient><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".45"/></filter></defs>'+h;st.textContent=msg;
+  const $=id=>document.getElementById(id);
+  $('c1').classList.toggle('on',turn===1&&!over);$('c2').classList.toggle('on',turn===2&&!over);
+  $('n1').textContent=placed[0]<3?'Elde '+(3-placed[0])+' taş':'Tüm taşlar tahtada';
+  $('n2').textContent=placed[1]<3?'Elde '+(3-placed[1])+' taş':'Tüm taşlar tahtada';
+}
+
+function finish(){
+  count++;
+  if(won(b,1)){over=true;msg='🎉 Tebrikler, kazandın!';return render()}
+  if(won(b,2)){over=true;msg='Bilgisayar kazandı. Tekrar dene!';return render()}
+  if(count>=60){over=true;msg='Berabere bitti.';return render()}
+  const next=3-turn;
+  if(gen(b,next,placed).length){turn=next}
+  else{msg=(next===1?'Hamlen yok, sıra bilgisayarda.':'Bilgisayarın hamlesi yok, sıra sende.')}
+  if(turn===1){msg=placed[0]<3?'Sıra sende: bir noktaya taş koy.':'Sıra sende: taşını seç, sonra boş komşu noktaya kaydır.'}
+  else{msg='Bilgisayar düşünüyor...'}
+  render();
+  if(turn===2)setTimeout(cpu,600);
+}
+
+function cpu(){
+  if(over)return;
+  const ms=gen(b,2,placed);
+  let best=-1e9,pool=[];
+  for(const m of ms){
+    const[nb,np]=apply(b,2,placed,m);
+    const s=mm(nb,1,np,6,-1e9,1e9);
+    if(s>best){best=s;pool=[m]}else if(s===best)pool.push(m);
+  }
+  const m=pool[Math.floor(Math.random()*pool.length)];
+  [b,placed]=apply(b,2,placed,m);
+  finish();
+}
+
+svg.addEventListener('click',e=>{
+  const i=e.target.dataset&&e.target.dataset.i;
+  if(i===undefined||over||turn!==1)return;
+  const n=+i;
+  if(placed[0]<3){
+    if(b[n])return;
+    [b,placed]=apply(b,1,placed,{f:-1,t:n});finish();
+  }else{
+    if(b[n]===1){sel=n;msg='Şimdi gideceği boş komşu noktayı seç.';return render()}
+    if(sel!==null&&!b[n]&&ADJ[sel].includes(n)){
+      [b,placed]=apply(b,1,placed,{f:sel,t:n});sel=null;finish();
+    }
+  }
+});
+document.getElementById('reset').onclick=start;
+start();
+</script>
+</body>
+</html>
